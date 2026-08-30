@@ -5,6 +5,8 @@ import com.rabbitmq.client.Connection;
 import com.rabbitmq.client.ConnectionFactory;
 import com.rabbitmq.client.DeliverCallback;
 
+import java.nio.charset.StandardCharsets;
+
 public class CTopicReceive {
 
   private static final String EXCHANGE_NAME = "topic_logs";
@@ -21,11 +23,9 @@ public class CTopicReceive {
     channel.queueBind(queueName, EXCHANGE_NAME, "key:admin.*");
 
     DeliverCallback deliverCallback = (consumerTag, delivery) -> {
-      String message = new String(delivery.getBody(), "UTF-8");
+      String message = new String(delivery.getBody(), StandardCharsets.UTF_8);
       System.out.println(" [x] Received '" + delivery.getEnvelope().getRoutingKey() + "':'" + message + "'");
     };
-    channel.basicConsume(queueName, true, deliverCallback, consumerTag -> {
-      System.out.println(consumerTag);
-    });
+    channel.basicConsume(queueName, true, deliverCallback, System.out::println);
   }
 }

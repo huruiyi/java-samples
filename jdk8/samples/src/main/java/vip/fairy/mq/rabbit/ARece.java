@@ -4,7 +4,9 @@ import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.Connection;
 import com.rabbitmq.client.ConnectionFactory;
 import com.rabbitmq.client.DeliverCallback;
+
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeoutException;
 
 public class ARece {
@@ -24,7 +26,7 @@ public class ARece {
     channel.addConfirmListener(listener);
 
     DeliverCallback deliverCallback = (consumerTag, delivery) -> {
-      String message = new String(delivery.getBody(), "UTF-8");
+      String message = new String(delivery.getBody(), StandardCharsets.UTF_8);
       System.out.println(" [x] Received '" + message + "'");
     };
     channel.basicConsume(QUEUE_NAME, true, deliverCallback, consumerTag -> {

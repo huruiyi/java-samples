@@ -1,13 +1,10 @@
 package vip.fairy.mq.rabbit;
 
-import com.rabbitmq.client.AMQP;
-import com.rabbitmq.client.BuiltinExchangeType;
-import com.rabbitmq.client.Channel;
-import com.rabbitmq.client.Connection;
-import com.rabbitmq.client.ConnectionFactory;
+import com.rabbitmq.client.*;
+import org.apache.commons.lang3.SerializationUtils;
+
 import java.util.HashMap;
 import java.util.Map;
-import org.apache.commons.lang3.SerializationUtils;
 
 public class BSend {
 
@@ -43,8 +40,6 @@ public class BSend {
           SerializationUtils.serialize((object + i)));
       System.out.println("Send '" + (object + i) + "'");
     }
-
-
   }
 
   public static void main(String[] args) throws Exception {

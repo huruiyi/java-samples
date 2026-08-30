@@ -1,16 +1,10 @@
 package vip.fairy.mq.active;
 
-import javax.jms.Connection;
-import javax.jms.ConnectionFactory;
-import javax.jms.JMSException;
-import javax.jms.MessageProducer;
-import javax.jms.Queue;
-import javax.jms.Session;
-import javax.jms.TextMessage;
-import javax.jms.Topic;
 import org.apache.activemq.ActiveMQConnectionFactory;
 import org.apache.activemq.command.ActiveMQTextMessage;
 import org.junit.jupiter.api.Test;
+
+import javax.jms.*;
 
 public class ProducerTest {
 
@@ -39,7 +33,7 @@ public class ProducerTest {
     // 7）创建一个 Message 对象，创建一个 TextMessage 对象。
     TextMessage textMessage = new ActiveMQTextMessage();
     textMessage.setText("hello activeMq,this is my first test-queue.");
-//        TextMessage textMessage = session.createTextMessage("hello activeMq,this is my first test.");
+    // TextMessage textMessage = session.createTextMessage("hello activeMq,this is my first test.");
     // 8）使用 Producer 对象发送消息。
     producer.send(textMessage);
     // 9）关闭资源。

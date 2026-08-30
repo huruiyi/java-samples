@@ -4,7 +4,9 @@ import com.rabbitmq.client.AMQP;
 import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.Connection;
 import com.rabbitmq.client.ConnectionFactory;
+
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 public class CTopicSend {
 
@@ -60,7 +62,7 @@ public class CTopicSend {
           // channel.basicPublish(EXCHANGE_NAME, routingKey, properties, message.getBytes("UTF-8"));
 
           // example 2
-          channel.basicPublish(EXCHANGE_NAME, routingKey, true, false, properties, message.getBytes("UTF-8"));
+          channel.basicPublish(EXCHANGE_NAME, routingKey, true, false, properties, message.getBytes(StandardCharsets.UTF_8));
           System.out.println(" [x] Sent '" + routingKey + "':'" + message + "'");
         }
       } catch (IOException e) {
