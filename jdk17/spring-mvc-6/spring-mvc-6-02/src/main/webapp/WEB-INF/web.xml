@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+  <!-- Servlet 在 onStartup 中注册；标准 Servlet API 的错误页映射需在部署描述符中声明。
+       Register the Servlet in onStartup; declare error-page mappings in the deployment descriptor. -->
+  <error-page>
+    <error-code>404</error-code>
+    <location>/errors/page</location>
+  </error-page>
+  <error-page>
+    <error-code>500</error-code>
+    <location>/errors/page</location>
+  </error-page>
+  <error-page>
+    <exception-type>java.lang.Throwable</exception-type>
+    <location>/errors/page</location>
+  </error-page>
+</web-app>

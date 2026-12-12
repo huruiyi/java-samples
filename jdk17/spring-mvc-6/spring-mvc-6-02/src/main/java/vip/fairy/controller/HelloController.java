@@ -11,9 +11,9 @@ public class HelloController {
 
 
   /**
-   * <a href="http://localhost:38080/spring_mvc_6/app/">默认地址</a>
+   * <a href="http://localhost:8081/app/">默认地址 / Default endpoint</a>
    * <p>
-   * <a href="http://localhost:38080/spring_mvc_6/app/hello">地址</a>
+   * <a href="http://localhost:8081/app/hello">字符串响应 / String response</a>
    */
   //@RequestMapping(value = {"/", "/hello"})
   //@GetMapping(value = "/hello")
@@ -23,7 +23,7 @@ public class HelloController {
   }
 
   /**
-   * <a href="http://localhost:38080/spring_mvc_6/app/person_json">地址</a>
+   * <a href="http://localhost:8081/app/person_json">JSON 响应 / JSON response</a>
    */
   @GetMapping(value = "/person_json", produces = "application/json;charset=utf-8")
   public List<Person> personsJson() {
@@ -31,7 +31,7 @@ public class HelloController {
   }
 
   /**
-   * <a href="http://localhost:38080/spring_mvc_6/app/person_xml">地址</a>
+   * <a href="http://localhost:8081/app/person_xml">XML 响应 / XML response</a>
    */
   @GetMapping(value = "/person_xml", produces = "application/xml;charset=utf-8")
   public List<Person> personsXml() {
@@ -39,7 +39,8 @@ public class HelloController {
   }
 
   /**
-   * http://localhost:8080/mvc/app/person Person 必须包含无参构造函数，否则会无法解析数据（HttpMessageConversionException）
+   * POST http://localhost:8081/app/person，演示 JSON 请求体与 Java 对象之间的转换。
+   * POST http://localhost:8081/app/person demonstrates conversion between a JSON body and a Java object.
    */
   @PostMapping(path = "/person", produces = "application/json;charset=utf-8", consumes = "application/json;charset=utf-8")
   public Person add(@RequestBody Person person) {

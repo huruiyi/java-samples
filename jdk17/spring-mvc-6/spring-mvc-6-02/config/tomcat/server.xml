@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 本地开发模板：由 Maven 自动复制到 target/tomcat/conf/server.xml。
+     Local development template: Maven copies it to target/tomcat/conf/server.xml. -->
+<!-- 本地关闭端口用于演示优雅停止时的 Listener 销毁回调。
+     The local shutdown port demonstrates listener destruction callbacks during graceful shutdown. -->
+<Server port="18006" address="127.0.0.1" shutdown="STOP-SPRING-MVC-6-02">
+  <Service name="Catalina">
+    <!-- maxSwallowSize 控制拒绝上传后读取并丢弃剩余请求体，不决定允许上传的文件大小。
+         maxSwallowSize drains rejected uploads; it does not set the accepted file size.
+         maxPostSize 限制转换为普通表单参数的数据，不代表 multipart 文件内容的大小上限。
+         maxPostSize applies to form parameters, not the multipart file bytes. -->
+    <Connector port="8081" address="127.0.0.1" protocol="HTTP/1.1"
+               connectionTimeout="20000" maxSwallowSize="-1"
+               maxPostSize="2097152" maxParameterCount="1000"/>
+    <Engine name="Catalina" defaultHost="localhost">
+      <Host name="localhost" appBase="webapps" unpackWARs="true" autoDeploy="true"/>
+    </Engine>
+  </Service>
+</Server>

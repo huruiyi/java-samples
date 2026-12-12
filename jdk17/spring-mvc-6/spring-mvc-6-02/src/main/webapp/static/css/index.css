@@ -1,0 +1,223 @@
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    margin: 0;
+    background: #f5f7fb;
+    color: #20304a;
+    font: 14px/1.65 system-ui, "Microsoft YaHei", sans-serif;
+}
+
+main {
+    width: 100%;
+    max-width: 2400px;
+    height: 100dvh;
+    margin: auto;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+h2 {
+    font-size: 16px;
+    margin: 0 0 8px;
+}
+
+p {
+    margin: 0 0 14px;
+    color: #63718a;
+}
+
+/* 整体限制在视口内，左侧三列卡片与右侧响应面板各自滚动。
+   Keep the layout within the viewport, with independently scrolling cards and responses. */
+.demo-layout {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 29vw, 560px);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 24px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    min-width: 0;
+    min-height: 0;
+    align-content: start;
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+article, .output {
+    min-width: 0;
+    background: #fff;
+    border: 1px solid #e2e7f0;
+    border-radius: 12px;
+    padding: 22px;
+}
+
+article {
+    overflow-wrap: anywhere;
+}
+
+button, a.link {
+    display: inline-block;
+    cursor: pointer;
+    background: #eef3ff;
+    color: #254fbd;
+    border: 1px solid #d9e3fc;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin: 4px 5px 4px 0;
+    font: inherit;
+    font-size: 12px;
+}
+
+button:disabled {
+    cursor: wait;
+    opacity: .6;
+}
+
+button:hover {
+    background: #e0e9ff;
+}
+
+button:focus-visible, input:focus-visible, a:focus-visible, #result:focus-visible {
+    outline: 3px solid #8aabff;
+    outline-offset: 2px;
+}
+
+input {
+    min-width: 0;
+    max-width: 100%;
+    border: 1px solid #d6deec;
+    border-radius: 5px;
+    padding: 8px;
+    font: inherit;
+}
+
+input[type=text], input[type=email], input[type=number], input[type=file] {
+    width: 100%;
+}
+
+label {
+    display: block;
+    font-size: 12px;
+    color: #5c6d84;
+    margin: 10px 0 4px;
+}
+
+code {
+    font-size: 12px;
+    background: #edf1f7;
+    padding: 2px 5px;
+    border-radius: 4px;
+}
+
+/* 响应标题固定，长内容在剩余空间内滚动。
+   Keep the response heading fixed and scroll long content in the remaining space. */
+.output {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.output-head {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+#status {
+    color: #3c5fb0;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+pre {
+    flex: 1;
+    min-height: 0;
+    margin: 12px 0 0;
+    background: #f7f9fc;
+    border: 1px solid #e7ecf4;
+    padding: 16px;
+    border-radius: 8px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font: 12px/1.7 Consolas, monospace;
+}
+
+/* 隐藏内部滚动条，保留滚轮、触控与键盘滚动。
+   Hide inner scrollbars while preserving wheel, touch and keyboard scrolling. */
+.grid, pre {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.grid::-webkit-scrollbar, pre::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+.note {
+    flex-shrink: 0;
+    font-size: 12px;
+}
+
+footer {
+    flex-shrink: 0;
+    padding: 12px 0 0;
+    color: #7f8aa0;
+    font-size: 12px;
+}
+
+/* 窄屏减少列数，手机上分为上下两个独立滚动区域。
+   Reduce columns on smaller screens and use two independently scrolling rows on phones. */
+@media (max-width: 1100px) {
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .demo-layout {
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 18px;
+    }
+
+    article, .output {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 760px) {
+    main {
+        padding: 16px;
+    }
+
+    .demo-layout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

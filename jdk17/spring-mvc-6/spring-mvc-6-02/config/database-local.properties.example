@@ -1,0 +1,5 @@
+# 本机连接覆盖配置；复制为 database-local.properties，实际文件已被 Git 忽略。
+# Local connection overrides; copy to database-local.properties, which is ignored by Git.
+demo.db.url=jdbc:mysql://localhost:3306/spring_mvc_6_02?connectionTimeZone=Asia/Shanghai&characterEncoding=UTF-8&connectTimeout=3000&socketTimeout=5000
+demo.db.username=root
+demo.db.password=

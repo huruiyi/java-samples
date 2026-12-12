@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Spring MVC 启动能力演示</title>
+  <link rel="stylesheet" href="static/css/index.css">
+  <script src="static/js/index.js" defer></script>
+</head>
+<body>
+<main aria-label="Spring MVC 启动能力演示">
+  <div class="demo-layout">
+    <div class="grid">
+      <article>
+        <h2>01 · 注册 Servlet 与独立 MVC 入口</h2>
+        <p>主站与管理端的 Controller 相互隔离，同时共享根容器中的服务。对比两次响应的
+          <code>sharedServiceId</code>
+          。
+        </p>
+        <button data-api="native/info">原生 Servlet</button>
+        <button data-api="app/demo/info">主站 MVC</button>
+        <button data-api="admin/demo/info">管理端 MVC</button>
+        <button data-api="admin/hello">验证隔离（预期 404）</button>
+      </article>
+      <article>
+        <h2>02 · Servlet 参数与异步支持</h2>
+        <p>查看原生 Servlet 初始化参数、启动顺序和异步执行结果。线程池可能复用线程，观察实际返回信息。</p>
+        <button data-api="app/demo/application">注册参数与启动事件</button>
+        <button data-api="native/async">Servlet AsyncContext</button>
+        <button data-api="app/demo/async">MVC Callable</button>
+      </article>
+      <article>
+        <h2>03 · 编码、请求 ID、日志与代理过滤器</h2>
+        <p>所有响应带有
+          <code>X-Request-Id</code>
+          ；访问日志记录状态码与耗时。演示令牌只用于观察过滤器代理。
+        </p>
+        <form id="echo-form">
+          <label for="text">提交中文，验证 UTF-8 编码过滤器</label>
+          <input id="text" name="text" value="你好，Spring MVC！" required>
+          <button type="submit">提交中文</button>
+        </form>
+        <button data-api="app/demo/protected">无令牌（预期 401）</button>
+        <button data-api="app/demo/protected" data-token="true">携带演示令牌</button>
+      </article>
+      <article>
+        <h2>04 · Listener 生命周期</h2>
+        <p>根容器刷新、Servlet 初始化、Session 创建和销毁都会记录事件。可先创建、销毁会话，再刷新观察。</p>
+        <button data-api="app/demo/application">查看生命周期与计数</button>
+      </article>
+      <article>
+        <h2>05 · Multipart 上传限制</h2>
+        <p id="limits">单文件 5 MB，整次请求 8 MB，256 KB 后转存临时文件。超过限制由服务端返回 413。</p>
+        <form id="upload-form">
+          <label for="file">主文件（必选）</label>
+          <input id="file" name="file" type="file" required>
+          <label for="extra">额外文件（可选，用于观察整次请求的大小限制）</label>
+          <input id="extra" name="extra" type="file">
+          <button type="submit">上传并查看解析结果</button>
+        </form>
+      </article>
+      <article>
+        <h2>06 · Session 与 Cookie</h2>
+        <p>同一浏览器重复访问会累加计数。Cookie 名称为
+          <code>DEMOSESSION</code>
+          ，开启 HttpOnly，超时 30 分钟。
+        </p>
+        <button data-api="app/demo/session">创建 / 访问会话</button>
+        <button data-api="app/demo/session/invalidate" data-method="POST">销毁当前会话</button>
+        <button data-api="app/demo/application">查看监听器统计</button>
+      </article>
+      <article>
+        <h2>07 · 应用级初始化参数与共享属性</h2>
+        <p>查看
+          <code>contextParameters</code>
+          、
+          <code>sharedStartedAt</code>
+          、注册组件和请求完成次数。
+        </p>
+        <button data-api="app/demo/application">读取应用级数据</button>
+      </article>
+      <article>
+        <h2>08 · 统一错误页</h2>
+        <p>404、500 和未处理异常由容器分派到统一页面，保留原始状态码。可打开完整页面，或在右侧查看响应源码。</p>
+        <a class="link" href="demo/info">打开 404 页面</a>
+        <a class="link" href="native/error">打开 500 页面</a>
+        <button data-api="native/error?mode=status">sendError(500)</button>
+        <button data-api="native/error">Servlet 异常</button>
+        <button data-api="app/demo/error">MVC 异常</button>
+      </article>
+      <article>
+        <h2>09 · MySQL 数据库操作</h2>
+        <p>连接本机 MySQL，初始化示例表后体验联系人增删改查。邮箱不可重复，回滚演示不会保留新增数据。列表显示最近 100 条。</p>
+        <button data-api="app/demo/contacts/database">检查连接</button>
+        <button data-api="app/demo/contacts/initialize" data-method="POST">初始化示例表</button>
+        <button data-api="app/demo/contacts">查询列表</button>
+        <form id="contact-form">
+          <label for="contact-id">联系人 ID（查询、修改、删除时填写）</label>
+          <input id="contact-id" type="number" min="1" step="1" placeholder="新增后在响应中查看 ID">
+          <label for="contact-name">姓名</label>
+          <input id="contact-name" name="name" type="text" maxlength="80" value="张三" required>
+          <label for="contact-email">邮箱</label>
+          <input id="contact-email" name="email" type="email" maxlength="254" value="zhangsan@example.com" required>
+          <button type="submit" name="action" value="create">新增</button>
+          <button type="submit" name="action" value="update">按 ID 修改</button>
+          <button type="submit" name="action" value="rollback">演示事务回滚</button>
+          <button type="button" id="contact-find">按 ID 查询</button>
+          <button type="button" id="contact-delete">删除该联系人</button>
+        </form>
+        <p class="note" id="contact-message" role="status">新增成功后会自动填入 ID，操作结果显示在右侧。</p>
+      </article>
+      <article>
+        <h2>原有消息转换示例</h2>
+        <p>继续验证字符串、JSON 和 XML 响应。完整使用方法、curl 命令和实现位置见模块 README。</p>
+        <button data-api="app/hello">Hello</button>
+        <button data-api="app/person_json">Person JSON</button>
+        <button data-api="app/person_xml">Person XML</button>
+      </article>
+    </div>
+    <aside class="output" aria-labelledby="result-title">
+      <div class="output-head"><h2 id="result-title">接口响应</h2>
+        <span id="status" role="status">准备就绪</span>
+      </div>
+      <p class="note">部分示例会返回 400、401、404、409、413 或 500；数据库未就绪时返回 503。完整日志写入本实例的 logs 目录。</p>
+      <pre id="result" tabindex="0" aria-label="接口响应内容，可上下滚动" aria-live="polite">点击上方按钮开始验证。</pre>
+    </aside>
+  </div>
+  <footer>spring-mvc-6-02 · 本地功能演示 · 默认端口 8081</footer>
+</main>
+
+</body>
+</html>
