@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
   <groupId>com.javacodegeeks.examples</groupId>
@@ -16,6 +16,18 @@
   </properties>
 
   <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>5.10.3</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-test</artifactId>
+      <version>6.2.10</version>
+      <scope>test</scope>
+    </dependency>
     <dependency>
       <groupId>org.springframework</groupId>
       <artifactId>spring-webmvc</artifactId>
@@ -50,13 +62,63 @@
   </dependencies>
 
   <build>
-    <finalName>${project.artifactId}</finalName>
+    <!-- 部署到 Tomcat 后使用根地址 http://localhost:8080/ 访问。
+         Deploy at http://localhost:8080/ when installed in Tomcat. -->
+    <finalName>ROOT</finalName>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-resources-plugin</artifactId>
+        <version>3.3.1</version>
+        <executions>
+          <execution>
+            <id>copy-tomcat-config</id>
+            <!-- 编译、测试和打包时自动同步本地 Tomcat 配置。
+                 Sync the local Tomcat configuration during compile, test and package builds. -->
+            <phase>process-resources</phase>
+            <goals>
+              <goal>copy-resources</goal>
+            </goals>
+            <configuration>
+              <outputDirectory>${project.build.directory}/tomcat/conf</outputDirectory>
+              <overwrite>true</overwrite>
+              <!-- XML 路径保留 Windows 原始反斜杠，无需 properties 文件的转义。
+                   Keep Windows backslashes unchanged in XML paths; properties escaping is unnecessary. -->
+              <escapeWindowsPaths>false</escapeWindowsPaths>
+              <resources>
+                <resource>
+                  <directory>${project.basedir}/config/tomcat</directory>
+                  <!-- 原样复制，保留 Tomcat 自身的属性占位符。
+                       Copy unchanged to preserve Tomcat property placeholders. -->
+                  <filtering>false</filtering>
+                  <excludes>
+                    <exclude>Catalina/localhost/ROOT.xml</exclude>
+                  </excludes>
+                </resource>
+                <resource>
+                  <directory>${project.basedir}/config/tomcat</directory>
+                  <!-- 将构建目录写入根应用部署文件，避免清理后丢失部署入口。
+                       Resolve the build directory in the root application deployment descriptor. -->
+                  <filtering>true</filtering>
+                  <includes>
+                    <include>Catalina/localhost/ROOT.xml</include>
+                  </includes>
+                </resource>
+              </resources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
     <pluginManagement>
       <plugins>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-war-plugin</artifactId>
           <version>3.1.0</version>
+          <configuration>
+            <failOnMissingWebXml>false</failOnMissingWebXml>
+          </configuration>
         </plugin>
       </plugins>
     </pluginManagement>

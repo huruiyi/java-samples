@@ -1,31 +1,22 @@
 package com.javacodegeeks.examples.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.HashMap;
-import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.multipart.MaxUploadSizeExceededException;
-import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.servlet.HandlerExceptionResolver;
-import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 @Controller
 @PropertySource("classpath:application.properties")
-public class AppController implements HandlerExceptionResolver {
+public class AppController {
 
   @Value("${file.directory}")
   private String fileDirectory;
@@ -36,15 +27,9 @@ public class AppController implements HandlerExceptionResolver {
     return "Hello World";
   }
 
-  @ResponseBody
-  @GetMapping("/exception")
-  public String exception() {
-    throw new MultipartException("MultipartException 。。。。。。。");
-  }
-
-  @RequestMapping("/upload")
-  public String uploadForm() {
-    return "upload";
+  @GetMapping("/upload")
+  public String redirectToHome() {
+    return "redirect:/";
   }
 
   @RequestMapping("/error")
@@ -54,28 +39,36 @@ public class AppController implements HandlerExceptionResolver {
 
   @GetMapping("/")
   public String index() {
-    return "redirect:/upload";
+    return "upload";
   }
 
   @PostMapping("/upload")
   public String uploadFile(@RequestParam("file") MultipartFile file, HttpServletRequest request, Model model) throws IOException {
-    String rootDirectory = request.getSession().getServletContext().getRealPath("/");
-    Path path = Paths.get(rootDirectory + fileDirectory + file.getOriginalFilename());
-    file.transferTo(new File(path.toString()));
-    model.addAttribute("filename", file.getOriginalFilename());
+    // 服务端仍需检查文件与文件名，前端校验可以被绕过。
+    // Validate the file and filename on the server because client-side checks can be bypassed.
+    String filename = file.getOriginalFilename();
+    if (file.isEmpty() || filename == null || filename.isBlank()
+        || filename.contains("/") || filename.contains("\\")
+        || filename.equals(".") || filename.equals("..")) {
+      throw new IllegalArgumentException("Empty file or invalid filename");
+    }
+    String rootDirectory = request.getServletContext().getRealPath("/");
+    Path directory = Paths.get(rootDirectory).resolve(fileDirectory).normalize();
+    Path destination = directory.resolve(filename).normalize();
+    // 最终保存路径必须位于配置的上传目录中。
+    // The final destination must stay inside the configured upload directory.
+    if (!destination.startsWith(directory)) {
+      throw new IllegalArgumentException("Filename must stay in the upload directory");
+    }
+    Files.createDirectories(directory);
+    file.transferTo(destination.toFile());
+    model.addAttribute("filename", filename);
+    String uriString = UriComponentsBuilder
+        .fromPath(request.getContextPath())
+        .path("/resources/files/").pathSegment(filename)
+        .build().encode().toUriString();
+    model.addAttribute("fileUrl", uriString);
     return "success";
   }
-
-  @Override
-  public ModelAndView resolveException(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) {
-    Map<String, Object> model = new HashMap<>();
-    if (ex instanceof MaxUploadSizeExceededException) {
-      model.put("errors", ex.getMessage());
-    } else {
-      model.put("errors", "Unexpected error: " + ex.getMessage());
-    }
-    return new ModelAndView("/error", model);
-  }
-
 
 }

@@ -1,14 +1,9 @@
 package com.javacodegeeks.examples.config;
 
-import jakarta.servlet.MultipartConfigElement;
-import jakarta.servlet.ServletContext;
-import jakarta.servlet.ServletException;
-import java.lang.reflect.Field;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
-import org.springframework.web.WebApplicationInitializer;
 import org.springframework.web.multipart.support.StandardServletMultipartResolver;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
@@ -19,11 +14,28 @@ import org.springframework.web.servlet.view.InternalResourceViewResolver;
 @EnableWebMvc
 @ComponentScan(basePackages = "com.javacodegeeks.examples")
 @PropertySource("classpath:application.properties")
-public class AppConfig implements WebMvcConfigurer, WebApplicationInitializer {
+public class AppConfig implements WebMvcConfigurer {
+
+  @Bean
+  public UploadSettings uploadSettings() {
+    return UploadSettings.load();
+  }
+
+  @Bean
+  public StandardServletMultipartResolver multipartResolver() {
+    // Spring 适配 Servlet Part API；大小限制在 AppInitializer 注册 Servlet 时设置。
+    // Spring adapts the Servlet Part API; AppInitializer sets size limits during Servlet registration.
+    StandardServletMultipartResolver resolver = new StandardServletMultipartResolver();
+    resolver.setStrictServletCompliance(true);
+    // 在 Controller 执行前解析上传内容，使解析异常交给全局异常处理器。
+    // Parse before the controller runs, so upload failures use the global advice.
+    resolver.setResolveLazily(false);
+    return resolver;
+  }
 
   @Override
   public void addResourceHandlers(ResourceHandlerRegistry registry) {
-    registry.addResourceHandler("/resources/**").addResourceLocations("WEB-INF/resources/");
+    registry.addResourceHandler("/resources/**").addResourceLocations("/WEB-INF/resources/");
   }
 
   @Bean
@@ -34,31 +46,4 @@ public class AppConfig implements WebMvcConfigurer, WebApplicationInitializer {
     return resolver;
   }
 
-
-  @Override
-  public void onStartup(ServletContext servletContext) throws ServletException {
-    try {
-      // 通过反射获取嵌入式 Tomcat 的连接器
-      Field contextField = servletContext.getClass().getDeclaredField("context");
-      contextField.setAccessible(true);
-      Object context = contextField.get(servletContext);
-
-      Field serviceField = context.getClass().getDeclaredField("service");
-      serviceField.setAccessible(true);
-      Object service = serviceField.get(context);
-
-      // 遍历所有连接器，设置 maxSwallowSize
-      for (Object connector : (Object[]) service.getClass().getMethod("findConnectors").invoke(service)) {
-        Object protocolHandler = connector.getClass().getMethod("getProtocolHandler").invoke(connector);
-
-        // 检查是否为 HTTP/1.1 协议处理器
-        if (protocolHandler.getClass().getName().contains("Http11")) {
-          // 设置 maxSwallowSize 为 200MB
-          protocolHandler.getClass().getMethod("setMaxSwallowSize", int.class).invoke(protocolHandler, -1);
-        }
-      }
-    } catch (Exception e) {
-      throw new ServletException("Failed to configure Tomcat maxSwallowSize", e);
-    }
-  }
 }

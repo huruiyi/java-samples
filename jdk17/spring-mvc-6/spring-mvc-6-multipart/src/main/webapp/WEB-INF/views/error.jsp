@@ -1,24 +1,27 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<html xmlns:th="http://www.thymeleaf.org">
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<!DOCTYPE html>
+<html lang="zh-CN">
 <head>
-    <title>文件上传错误</title>
-    <style>
-        .error-container { max-width: 600px; margin: 50px auto; padding: 20px; }
-        .error-box { border: 1px solid #e74c3c; background: #fdeded; padding: 20px; }
-        h1 { color: #e74c3c; }
-        .btn { display: inline-block; margin-top: 20px; padding: 10px 20px; background: #3498db; color: white; text-decoration: none; }
-    </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>上传未完成 · 文件工作台</title>
+    <link rel="stylesheet" href="<c:url value='/resources/css/upload.css'/>">
 </head>
 <body>
-    <div class="error-container">
-        <div class="error-box">
-            <h1>文件上传失败</h1>
-            <p th:text="${error}">错误原因</p>
-            <p th:text="${detail}">错误详情</p>
-
-            <a href="/" class="btn">返回首页</a>
-            <a href="javascript:history.back()" class="btn">返回上一页</a>
+<%@ include file="partials/header.jspf" %>
+<main class="workspace">
+    <section class="panel result-panel">
+        <div class="result-icon error" aria-hidden="true">!</div>
+        <span class="overline">UPLOAD INCOMPLETE</span>
+        <h1>这次上传未能完成</h1>
+        <p>检查文件后，再试一次。</p>
+        <div class="notice notice-error" role="alert"><c:choose><c:when test="${not empty errors}"><c:out
+                value="${errors}"/></c:when><c:otherwise>文件未能保存，请重新选择文件后上传。</c:otherwise></c:choose></div>
+        <div class="result-actions">
+            <a class="button button-primary" href="<c:url value='/'/>">返回上传页面</a>
         </div>
-    </div>
+        <p class="result-caption">每次上传 1 个文件，最大 ${uploadLimits.maxFileSizeDisplay}。</p></section>
+</main>
 </body>
 </html>

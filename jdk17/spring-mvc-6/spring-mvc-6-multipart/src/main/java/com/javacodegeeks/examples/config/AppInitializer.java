@@ -2,22 +2,24 @@ package com.javacodegeeks.examples.config;
 
 import jakarta.servlet.MultipartConfigElement;
 import jakarta.servlet.ServletRegistration;
-import java.io.File;
+import org.springframework.lang.Nullable;
 import org.springframework.web.servlet.support.AbstractAnnotationConfigDispatcherServletInitializer;
+
+import java.io.File;
 
 public class AppInitializer extends AbstractAnnotationConfigDispatcherServletInitializer {
 
-  private File uploadDirectory = new File(System.getProperty("java.io.tmpdir"));
-
-
+  @Nullable
   @Override
   protected Class<?>[] getRootConfigClasses() {
-    return new Class<?>[]{AppConfig.class};
+    // 不创建独立根容器；MVC 配置由 DispatcherServlet 的容器加载。
+    // No separate root context; the DispatcherServlet context loads the MVC configuration.
+    return null;
   }
 
   @Override
   protected Class<?>[] getServletConfigClasses() {
-    return null;
+    return new Class<?>[]{AppConfig.class};
   }
 
   @Override
@@ -26,11 +28,14 @@ public class AppInitializer extends AbstractAnnotationConfigDispatcherServletIni
   }
 
   private MultipartConfigElement getMultipartConfigElement() {
-    String absolutePath = uploadDirectory.getAbsolutePath();
-    return new MultipartConfigElement(absolutePath,
-        1024 * 1024 * 100L /*100MB*/,
-        1024 * 1024 * 200L /*200MB*/,
-        1024 * 1024 * 50 /*50MB*/);
+    UploadSettings settings = UploadSettings.load();
+    String tempDirectory = new File(System.getProperty("java.io.tmpdir")).getAbsolutePath();
+    // 调用 request.getParts() 时，由 Servlet 容器（当前为 Tomcat）执行这些大小限制。
+    // The Servlet container (Tomcat here) enforces these limits when request.getParts() is called.
+    long maxFileSizeBytes = settings.getMaxFileSizeBytes();
+    long maxRequestSizeBytes = settings.getMaxRequestSizeBytes();
+    int fileSizeThresholdBytes = settings.getFileSizeThresholdBytes();
+    return new MultipartConfigElement(tempDirectory, maxFileSizeBytes, maxRequestSizeBytes, fileSizeThresholdBytes);
   }
 
   @Override
@@ -38,6 +43,5 @@ public class AppInitializer extends AbstractAnnotationConfigDispatcherServletIni
     MultipartConfigElement multipartConfigElement = getMultipartConfigElement();
     registration.setMultipartConfig(multipartConfigElement);
   }
-
 
 }
