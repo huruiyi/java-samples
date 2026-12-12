@@ -1,11 +1,11 @@
 package vip.fairy.service;
 
-import java.util.List;
 import vip.fairy.domain.Reservation;
+
+import java.util.List;
 
 public interface ReservationService {
 
-  public List<Reservation> query(String courtName);
-
+  List<Reservation> query(String courtName);
 
 }

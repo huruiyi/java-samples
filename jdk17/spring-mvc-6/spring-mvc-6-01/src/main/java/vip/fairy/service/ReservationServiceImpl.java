@@ -14,7 +14,7 @@ public class ReservationServiceImpl implements ReservationService {
   public static final SportType TENNIS = new SportType(1, "Tennis");
   public static final SportType SOCCER = new SportType(2, "Soccer");
 
-  private List<Reservation> reservations;
+  private final List<Reservation> reservations;
 
   public ReservationServiceImpl() {
     reservations = new ArrayList<>();
@@ -24,7 +24,7 @@ public class ReservationServiceImpl implements ReservationService {
 
   @Override
   public List<Reservation> query(String courtName) {
-    List<Reservation> result = new ArrayList<Reservation>();
+    List<Reservation> result = new ArrayList<>();
     for (Reservation reservation : reservations) {
       if (reservation.getCourtName().equals(courtName)) {
         result.add(reservation);

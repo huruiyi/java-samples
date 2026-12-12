@@ -1,11 +1,11 @@
-//FINAL 
 package vip.fairy.web;
 
-import java.util.Date;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+
+import java.util.Date;
 
 @Controller
 // Bind controller to URL /welcome
@@ -19,7 +19,7 @@ public class WelcomeController {
   // Method contains Model input to setup date object
   public String welcome(Model model) {
     Date today = new Date();
-    // Add date to model so it can be display in view
+    // Add date to model so it can be displayed in view
     model.addAttribute("today", today);
     // Return view welcome. Via resolver the view
     // will be mapped to /WEB-INF/jsp/welcome.jsp
