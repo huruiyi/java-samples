@@ -1,8 +1,0 @@
-{
-  "realm": "master",
-  "auth-server-url" : "http://localhost:8080",
-  "resource" : "admin-cli",
-  "credentials": {
-    "secret": "secret"
-  }
-}
